@@ -12,6 +12,20 @@
     <Authors>Michael Sogos</Authors>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/michaelsogos/primebrick-v3-sdk-cs</RepositoryUrl>
+    <Description>PrimeBrick fabric — boot, closed HTTP pipeline, auth, NATS, lifecycle. PRE-CONFORMANCE PLACEHOLDER 0.0.1: this release reserves the package ID; the implementation ships surface-per-surface measured against primebrick-v3-fabric-spec. Do not consume this version.</Description>
+    <PackageProjectUrl>https://github.com/michaelsogos/primebrick-v3-sdk-cs</PackageProjectUrl>
+    <PackageTags>primebrick;fabric;polyglot;postgresql</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Copyright>Copyright (c) 2026 Michael Sogos</Copyright>
+    <Deterministic>true</Deterministic>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedAllSources>true</EmbedAllSources>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
 </Project>
