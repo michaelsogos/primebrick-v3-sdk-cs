@@ -1,0 +1,100 @@
+name: Release
+
+# The publish pipeline — gated by a semver tag push (user-ratified 2026-12-17:
+# bare `1.0.0` form, no "v" prefix). Authentication is NuGet Trusted
+# Publishing: no long-lived API key exists anywhere — the OIDC token of THIS
+# workflow, in THIS repo, is exchanged for a one-hour key by nuget.org against
+# the trusted policy the owner configured (repo owner + repo + this exact
+# workflow filename — case-insensitive matching).
+#
+# Enforcement over hope: the pipeline re-runs the ENTIRE verification stack
+# before the push — never publish bits that haven't just passed everything.
+
+on:
+  push:
+    tags:
+      # glob pre-filter only — strict semver + csproj-equality enforced below
+      - '[0-9]*.[0-9]*.[0-9]*'
+
+permissions:
+  id-token: write   # OIDC — the trusted-publishing token exchange
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6  # sha256 repos require >= 6.0.3
+
+      - name: Enforce tag contract
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          echo "tag: $TAG"
+          # strict semver — the bare form, no prefix, no suffix
+          if ! echo "$TAG" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "FAIL: tag '$TAG' is not strict semver X.Y.Z — the publish gate refuses" >&2
+            exit 1
+          fi
+          # the tag must equal the csproj Version exactly — one source of truth,
+          # never a drift between what the repo says and what the registry gets
+          CSPROJ_VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' src/PrimeBrick.Sdk/PrimeBrick.Sdk.csproj)
+          echo "csproj version: $CSPROJ_VERSION"
+          if [ "$TAG" != "$CSPROJ_VERSION" ]; then
+            echo "FAIL: tag '$TAG' != csproj Version '$CSPROJ_VERSION' — version drift is a hard refusal" >&2
+            exit 1
+          fi
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.404"
+
+      - name: Restore
+        run: dotnet restore --locked-mode
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test --no-build --configuration Release
+
+      - name: Verify package
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq unzip
+          bash scripts/verify-package.sh
+
+      # the login happens AFTER all verification — the temporary key lives
+      # one hour and a token exchanges exactly once: mint it as late as possible
+      - name: NuGet login (OIDC trusted publishing)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          # the nuget.org username is PUBLIC information (it is printed on
+          # every package page) — never a secret. Inlining it removes the
+          # NUGET_USER variable failure mode entirely: a value that cannot
+          # be missing needs no verification. The security boundary is the
+          # OIDC trusted-publishing policy, not the username.
+          user: PrimeBrick
+
+      - name: Push to nuget.org
+        working-directory: artifacts/pack-verify
+        run: |
+          for pkg in *.nupkg; do
+            [ "$pkg" = "*.nupkg" ] && continue
+            case "$pkg" in *.snupkg) continue;; esac
+            echo "pushing $pkg"
+            dotnet nuget push "$pkg" \
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done
+          for sym in *.snupkg; do
+            [ "$sym" = "*.snupkg" ] && continue
+            echo "pushing symbols $sym"
+            dotnet nuget push "$sym" \
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done

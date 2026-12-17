@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- xunit.v3 4.0.4 — user-approved dev-only test framework
+         (arch-polyglot-csharp-microservices.md section 8.4, ratified 2026-12-15). -->
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+</Project>

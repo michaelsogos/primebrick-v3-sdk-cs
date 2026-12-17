@@ -1,0 +1,20 @@
+## .NET build output
+bin/
+obj/
+out/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+artifacts/
+TestResults/
+
+## dotnet user state
+*.user
+*.suo
+.vs/
+.vscode/
+
+## os
+Thumbs.db
+.DS_Store
