@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>14.0</LangVersion>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <!-- sha256 repos: the .NET 10 SDK SourceLink git probe validates 40-char SHA-1
+         commit hashes and hard-fails on 64-char sha256 ids. These repos are sha256
+         by deliberate choice (GitHub public preview 2026-12-03; git 3.0 future default).
+         Disable the source-control probe until Microsoft fixes the validation;
+         re-enable and verify when the SDK supports sha256 natively. -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+</Project>
