@@ -75,8 +75,10 @@ jobs:
           # every package page) — never a secret. Inlining it removes the
           # NUGET_USER variable failure mode entirely: a value that cannot
           # be missing needs no verification. The security boundary is the
-          # OIDC trusted-publishing policy, not the username.
-          user: PrimeBrick
+          # OIDC trusted-publishing policy, not the username. The value is
+          # the PERSONAL account (policy creator), never the org owner —
+          # org-owned policies match by creator, per nuget.org contract.
+          user: michaelsogos
 
       - name: Push to nuget.org
         working-directory: artifacts/pack-verify
