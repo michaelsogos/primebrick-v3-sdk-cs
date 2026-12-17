@@ -71,7 +71,12 @@ jobs:
         id: login
         uses: NuGet/login@v1
         with:
-          user: ${{ vars.NUGET_USER }}
+          # the nuget.org username is PUBLIC information (it is printed on
+          # every package page) — never a secret. Inlining it removes the
+          # NUGET_USER variable failure mode entirely: a value that cannot
+          # be missing needs no verification. The security boundary is the
+          # OIDC trusted-publishing policy, not the username.
+          user: PrimeBrick
 
       - name: Push to nuget.org
         working-directory: artifacts/pack-verify
