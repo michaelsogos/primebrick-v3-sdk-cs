@@ -36,6 +36,22 @@ bool InToolsOrTest(string rel) =>
     rel.StartsWith("tools" + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
     rel.StartsWith("test" + Path.DirectorySeparatorChar, StringComparison.Ordinal);
 
+// The registered codec exemptions (CS-W01): the pipeline-generated ext-json
+// codec is the single sanctioned System.Text.Json consumer. The list is a
+// visible constant — admission of a new codec surface is a deliberate edit,
+// reviewed exactly like a dependency admission (§8.4 doctrine).
+string[] CodecExemptSuffixes =
+{
+    "Generated" + Path.DirectorySeparatorChar + "ExtJson.cs",
+};
+
+bool IsCodecExempt(string rel)
+{
+    foreach (var suffix in CodecExemptSuffixes)
+        if (rel.EndsWith(suffix, StringComparison.Ordinal)) return true;
+    return false;
+}
+
 foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
 {
     var rel = Path.GetRelativePath(root, file);
@@ -56,11 +72,12 @@ foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirecto
                 violations.Add($"{rel}:{i + 1}: ext-json — {newtonsoft} reference banned everywhere (the codec is the only JSON path)");
 
             // ext-json rule, BCL half: System.Text.Json outside the codec.
-            // v1: NO codec exemption exists yet (ext-json lands in CS-W01) —
-            // any use in src/ is a violation. When the codec lands, its file
-            // becomes the single registered exemption here.
-            if (isSrc && !InToolsOrTest(rel) && line.Contains("System.Text.Json", StringComparison.Ordinal))
-                violations.Add($"{rel}:{i + 1}: ext-json — System.Text.Json outside the registered codec exemption (none exists yet)");
+            // The registered exemption is the pipeline-generated codec itself
+            // (CS-W01): Generated/ExtJson.cs is the single sanctioned STJ
+            // consumer — every other use in src/ is a violation, and the
+            // exemption list is deliberately a visible constant here.
+            if (isSrc && !InToolsOrTest(rel) && !IsCodecExempt(rel) && line.Contains("System.Text.Json", StringComparison.Ordinal))
+                violations.Add($"{rel}:{i + 1}: ext-json — System.Text.Json outside the registered codec exemption");
 
             // no-console: Console.Write* in library code — libraries never own
             // the console. tools/ (CLI contract) and test/ are exempt.
