@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PrimeBrick.Sdk/PrimeBrick.Sdk.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/PrimeBrick.Sdk.Tests/PrimeBrick.Sdk.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/PrimeBrick.Standards/PrimeBrick.Standards.csproj" />
+  </Folder>
+</Solution>
