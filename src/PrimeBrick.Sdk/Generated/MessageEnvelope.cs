@@ -144,7 +144,7 @@ public static class MessageEnvelopeOps
         {
             return false;
         }
-        var o = (global::PrimeBrick.Core.ExtJsonObject)parsed;
+        var o = (global::PrimeBrick.Core.ExtJsonObject)parsed!;
         var genOk = o.GetOrNull("gen") is double || o.GetOrNull("gen") is global::System.Numerics.BigInteger;
         return global::System.Convert.ToDouble(o.GetOrNull("enc")) == EnvelopeMarker && genOk && o.GetOrNull("iv") is string && o.GetOrNull("data") is string;
     }
@@ -163,6 +163,9 @@ public static class MessageEnvelopeOps
         return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { Enc = EnvelopeMarker, Gen = generation, Iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), Data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
     }
 
+    /// <summary>
+    /// Converted from the reference export openEnvelope — undocumented in the reference source.
+    /// </summary>
     public static OpenedEnvelope OpenEnvelope(MessageEnvelope envelope, global::System.Func<double, byte[]?> keyResolver)
     {
         var generation = envelope.Gen;
@@ -172,7 +175,7 @@ public static class MessageEnvelopeOps
             throw new MessageKeyUnknownError(generation);
         }
         var plaintext = DecryptRawPlaintext(envelope, key);
-        var frame = (global::PrimeBrick.Core.ExtJsonObject)global::PrimeBrick.Core.ExtJson.Parse(plaintext);
+        var frame = (global::PrimeBrick.Core.ExtJsonObject)global::PrimeBrick.Core.ExtJson.Parse(plaintext)!;
         return new OpenedEnvelope { Payload = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("p"), Headers = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("h") ?? new global::PrimeBrick.Core.ExtJsonObject {  } };
     }
 
