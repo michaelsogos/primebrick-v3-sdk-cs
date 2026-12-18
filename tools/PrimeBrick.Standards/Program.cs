@@ -43,6 +43,13 @@ bool InToolsOrTest(string rel) =>
 string[] CodecExemptSuffixes =
 {
     "Generated" + Path.DirectorySeparatorChar + "ExtJson.cs",
+    // type-mapping shell (CS-W02 MG1, user-ratified shell-native 2026-12-18):
+    // the pg jsonb COLUMN codec is the database wire protocol, never the
+    // ext-json application wire — jsonb stores plain JSON by contract and
+    // ext-json tagged descriptors would corrupt it; float64 precision-loss
+    // semantics are the contract itself (golden type-mapping driver/jsonb-*).
+    // Exact mirror of the python inline exemption in dal-py typemap.py.
+    "TypeMap" + Path.DirectorySeparatorChar + "TypeMap.cs",
 };
 
 bool IsCodecExempt(string rel)
