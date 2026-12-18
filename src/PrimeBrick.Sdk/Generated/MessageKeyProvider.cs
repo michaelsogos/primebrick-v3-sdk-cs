@@ -15,11 +15,11 @@ public sealed class MessageKeyMaterial
 
     /// <summary>Wire field generation.</summary>
 
-    public double Generation;
+    public double generation;
 
     /// <summary>Wire field generations.</summary>
 
-    public object? Generations;
+    public object? generations;
 
 }
 

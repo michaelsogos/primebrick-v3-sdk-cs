@@ -34,19 +34,19 @@ public sealed class MessageEnvelope
 
     /// <summary>Wire field enc.</summary>
 
-    public double Enc;
+    public double enc;
 
     /// <summary>Wire field gen.</summary>
 
-    public double Gen;
+    public double gen;
 
     /// <summary>Wire field iv.</summary>
 
-    public string Iv = null!;
+    public string iv = null!;
 
     /// <summary>Wire field data.</summary>
 
-    public string Data = null!;
+    public string data = null!;
 
 }
 
@@ -56,11 +56,11 @@ public sealed class OpenedEnvelope
 
     /// <summary>Wire field payload.</summary>
 
-    public object? Payload;
+    public object? payload;
 
     /// <summary>Wire field headers.</summary>
 
-    public object? Headers;
+    public object? headers;
 
 }
 
@@ -96,7 +96,7 @@ public static class MessageEnvelopeOps
         var cipher = global::PrimeBrick.Sdk.Native.NativeCrypto.CreateCipheriv("aes-256-gcm", key, iv);
         var ciphertext = global::PrimeBrick.Sdk.Native.ByteBuf.Concat(cipher.Update(plaintext), cipher.Final());
         var @sealed = global::PrimeBrick.Sdk.Native.ByteBuf.Concat(ciphertext, cipher.GetAuthTag());
-        return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { Enc = EnvelopeMarker, Gen = generation, Iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), Data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
+        return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { enc = EnvelopeMarker, gen = generation, iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ public static class MessageEnvelopeOps
     /// </summary>
     public static OpenedEnvelope OpenEnvelope(MessageEnvelope envelope, global::System.Func<double, byte[]?> keyResolver)
     {
-        var generation = envelope.Gen;
+        var generation = envelope.gen;
         var key = keyResolver(generation);
         if (key is null)
         {
@@ -112,7 +112,7 @@ public static class MessageEnvelopeOps
         }
         var plaintext = DecryptRawPlaintext(envelope, key);
         var frame = (global::PrimeBrick.Core.ExtJsonObject)global::PrimeBrick.Core.ExtJson.Parse(plaintext)!;
-        return new OpenedEnvelope { Payload = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("p"), Headers = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("h") ?? new global::PrimeBrick.Core.ExtJsonObject {  } };
+        return new OpenedEnvelope { payload = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("p"), headers = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("h") ?? new global::PrimeBrick.Core.ExtJsonObject {  } };
     }
 
     /// <summary>
@@ -127,7 +127,7 @@ public static class MessageEnvelopeOps
     /// </summary>
     public static string RewrapEnvelope(MessageEnvelope envelope, global::System.Func<double, byte[]?> keyResolver, byte[] newKey, double newGeneration)
     {
-        var generation = envelope.Gen;
+        var generation = envelope.gen;
         var key = keyResolver(generation);
         if (key is null)
         {
@@ -138,13 +138,13 @@ public static class MessageEnvelopeOps
         var cipher = global::PrimeBrick.Sdk.Native.NativeCrypto.CreateCipheriv("aes-256-gcm", newKey, iv);
         var ciphertext = global::PrimeBrick.Sdk.Native.ByteBuf.Concat(cipher.Update(plaintext), cipher.Final());
         var @sealed = global::PrimeBrick.Sdk.Native.ByteBuf.Concat(ciphertext, cipher.GetAuthTag());
-        return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { Enc = EnvelopeMarker, Gen = newGeneration, Iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), Data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
+        return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { enc = EnvelopeMarker, gen = newGeneration, iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
     }
 
     private static string DecryptRawPlaintext(MessageEnvelope envelope, byte[] key)
     {
-        var @sealed = global::PrimeBrick.Sdk.Native.ByteBuf.FromBase64Url(envelope.Data);
-        var iv = global::PrimeBrick.Sdk.Native.ByteBuf.FromBase64Url(envelope.Iv);
+        var @sealed = global::PrimeBrick.Sdk.Native.ByteBuf.FromBase64Url(envelope.data);
+        var iv = global::PrimeBrick.Sdk.Native.ByteBuf.FromBase64Url(envelope.iv);
         var ciphertext = global::PrimeBrick.Sdk.Native.ByteBuf.Slice(@sealed, 0, @sealed.Length - TagBytes);
         var tag = global::PrimeBrick.Sdk.Native.ByteBuf.Slice(@sealed, @sealed.Length - TagBytes);
         var decipher = global::PrimeBrick.Sdk.Native.NativeCrypto.CreateDecipheriv("aes-256-gcm", key, iv);
