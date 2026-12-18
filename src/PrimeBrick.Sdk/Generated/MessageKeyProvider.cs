@@ -33,7 +33,7 @@ public static class MessageKeyDerivation
     /// </summary>
     public static byte[] DeriveMessageKey(string partA, string partB, double generation)
     {
-        return global::PrimeBrick.Sdk.Native.NativeCrypto.CreateHmac("sha256", partA).Update($"{partB}:{generation}").Digest();
+        return global::PrimeBrick.Sdk.Native.NativeCrypto.CreateHmac("sha256", partA).Update($"{(partB)}:{(generation)}").Digest();
     }
 
 }
