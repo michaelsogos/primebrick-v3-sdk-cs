@@ -10,6 +10,7 @@
 // equality is exact; interleaved-read deviation is impossible in the reference
 // usage (ledgered adaptation decision).
 
+using System;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -41,6 +42,52 @@ public static class NativeCrypto
 
     /// <summary>Cryptographically secure random bytes — node randomBytes exact.</summary>
     public static byte[] RandomBytes(int count) => RandomNumberGenerator.GetBytes(count);
+
+    // ── Web Crypto era seams (R.26 node-purge) — aes-gcm.ts mirror. subtle.encrypt
+    // emits ciphertext ‖ 16-byte tag in one buffer; System.Security.Cryptography.AesGcm
+    // writes the pair separately — concatenation here is byte-exact with both the
+    // web era and the node era (the wire-format contract, ledgered in aes-gcm.ts).
+    // Key import caching (the reference WeakMap) is a runtime cost optimization
+    // with no semantic payload: .NET key import is the constructor, cheap — dropped.
+    private const int AesGcmTagBytes = 16;
+
+    /// <summary>AES-256-GCM seal — ciphertext ‖ tag, the Web Crypto subtle.encrypt shape.</summary>
+    public static global::System.Threading.Tasks.Task<byte[]> AesGcmSeal(byte[] key, byte[] iv, byte[] plaintext)
+    {
+        using var aes = new AesGcm(key, AesGcmTagBytes);
+        var ciphertext = new byte[plaintext.Length];
+        var tag = new byte[AesGcmTagBytes];
+        aes.Encrypt(iv, plaintext, ciphertext, tag);
+        var output = new byte[ciphertext.Length + tag.Length];
+        ciphertext.CopyTo(output, 0);
+        tag.CopyTo(output, ciphertext.Length);
+        return global::System.Threading.Tasks.Task.FromResult(output);
+    }
+
+    /// <summary>HMAC-SHA256 over raw bytes — the hmac-web.ts mirror. Byte-exact by
+    /// algorithm definition: HMAC has no implementation degrees of freedom, keys
+    /// derived pre/post purge match (ledgered in the reference).</summary>
+    public static global::System.Threading.Tasks.Task<byte[]> HmacSha256Web(byte[] key, byte[] data)
+    {
+        using var hmac = new HMACSHA256(key);
+        return global::System.Threading.Tasks.Task.FromResult(hmac.ComputeHash(data));
+    }
+
+    /// <summary>string-data overload — utf8 encoding, the exact TextEncoder mirror.</summary>
+    public static global::System.Threading.Tasks.Task<byte[]> HmacSha256Web(byte[] key, string data) =>
+        HmacSha256Web(key, Encoding.UTF8.GetBytes(data));
+
+    /// <summary>AES-256-GCM open — throws CryptographicException on tag mismatch,
+    /// the exact mirror of subtle.decrypt rejection (GCM authentication is the proof).</summary>
+    public static global::System.Threading.Tasks.Task<byte[]> AesGcmOpen(byte[] key, byte[] iv, byte[] sealedBytes)
+    {
+        var ciphertextLength = sealedBytes.Length - AesGcmTagBytes;
+        if (ciphertextLength < 0) throw new CryptographicException("sealed payload shorter than the GCM tag");
+        using var aes = new AesGcm(key, AesGcmTagBytes);
+        var plaintext = new byte[ciphertextLength];
+        aes.Decrypt(iv, sealedBytes.AsSpan(0, ciphertextLength), sealedBytes.AsSpan(ciphertextLength), plaintext);
+        return global::System.Threading.Tasks.Task.FromResult(plaintext);
+    }
 }
 
 /// <summary>node-shaped HMAC: chainable Update feeding a final Digest.</summary>
