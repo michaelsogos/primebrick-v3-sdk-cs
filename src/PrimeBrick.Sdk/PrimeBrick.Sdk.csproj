@@ -29,4 +29,12 @@
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- the converted fabric composition consumes the already-converted
+         ext-json codec — the same dependency direction as the TS world
+         (sdk imports core). Sibling-checkout resolution, mirroring the
+         harness doctrine. -->
+    <ProjectReference Include="..\..\..\primebrick-v3-core-cs\src\PrimeBrick.Core\PrimeBrick.Core.csproj" />
+  </ItemGroup>
+
 </Project>

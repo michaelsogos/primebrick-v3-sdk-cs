@@ -129,8 +129,14 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
-      "primebrick.sdk": {
+      "primebrick.core": {
         "type": "Project"
+      },
+      "primebrick.sdk": {
+        "type": "Project",
+        "dependencies": {
+          "PrimeBrick.Core": "[1.0.0, )"
+        }
       }
     }
   }
