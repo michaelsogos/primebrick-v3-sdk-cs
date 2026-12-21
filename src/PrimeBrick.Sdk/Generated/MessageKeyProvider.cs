@@ -26,7 +26,8 @@ public sealed class MessageKeyMaterial
 /// <summary>Generated conversion of the reference TypeScript module — see source fingerprint in the file header.</summary>
 public static partial class MessageKeyDerivation
 {
-    private const string MessageKeyPartA = "pb-mkroot-v1:8f3c2a91e47b4d06f1a593c7d28b4e05a6c1f902d7b3485e96a0c3d51f2e7b89";
+    /// <summary>Public deterministic-data constant converted from the reference module — see source fingerprint in the file header.</summary>
+    public const string MessageKeyPartA = "pb-mkroot-v1:8f3c2a91e47b4d06f1a593c7d28b4e05a6c1f902d7b3485e96a0c3d51f2e7b89";
 
     /// <summary>
     /// Converted from the reference export deriveMessageKey — undocumented in the reference source.

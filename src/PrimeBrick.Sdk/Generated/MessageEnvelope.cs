@@ -67,7 +67,8 @@ public sealed class OpenedEnvelope
 /// <summary>Generated conversion of the reference TypeScript module — see source fingerprint in the file header.</summary>
 public static partial class MessageEnvelopeOps
 {
-    private const int EnvelopeMarker = 1;
+    /// <summary>Public deterministic-data constant converted from the reference module — see source fingerprint in the file header.</summary>
+    public const int EnvelopeMarker = 1;
     private const int IvBytes = 12;
     private const int TagBytes = 16;
 
