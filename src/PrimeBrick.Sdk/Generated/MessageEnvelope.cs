@@ -111,7 +111,7 @@ public static partial class MessageEnvelopeOps
         }
         var plaintext = await DecryptRawPlaintext(envelope, key);
         var frame = (global::PrimeBrick.Core.ExtJsonObject)global::PrimeBrick.Core.ExtJson.Parse(plaintext)!;
-        return new OpenedEnvelope { payload = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("p"), headers = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("h") ?? new global::PrimeBrick.Core.ExtJsonObject {  } };
+        return new OpenedEnvelope { payload = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("p"), headers = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("h") ?? new global::PrimeBrick.Core.ExtJsonObject() };
     }
 
     /// <summary>
