@@ -83,7 +83,7 @@ public static partial class MessageEnvelopeOps
         }
         var o = (global::PrimeBrick.Core.ExtJsonObject)parsed!;
         var genOk = o.GetOrNull("gen") is double || o.GetOrNull("gen") is global::System.Numerics.BigInteger;
-        return global::System.Convert.ToDouble(o.GetOrNull("enc")) == EnvelopeMarker && genOk && o.GetOrNull("iv") is string && o.GetOrNull("data") is string;
+        return global::System.Convert.ToDouble(o.GetOrNull("enc")) == MessageEnvelopeOps.EnvelopeMarker && genOk && o.GetOrNull("iv") is string && o.GetOrNull("data") is string;
     }
 
     /// <summary>
@@ -92,10 +92,10 @@ public static partial class MessageEnvelopeOps
     /// </summary>
     public static async global::System.Threading.Tasks.Task<string> SealEnvelope(byte[] key, double generation, object? payload, global::System.Collections.Generic.Dictionary<string, string> headers)
     {
-        var iv = global::PrimeBrick.Sdk.Native.NativeCrypto.RandomBytes(IvBytes);
+        var iv = global::PrimeBrick.Sdk.Native.NativeCrypto.RandomBytes(MessageEnvelopeOps.IvBytes);
         var plaintext = global::PrimeBrick.Core.ExtJson.Stringify(new global::PrimeBrick.Core.ExtJsonObject { ["p"] = payload ?? null, ["h"] = headers });
         var @sealed = await global::PrimeBrick.Sdk.Native.NativeCrypto.AesGcmSeal(key, iv, global::System.Text.Encoding.UTF8.GetBytes(plaintext));
-        return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { enc = EnvelopeMarker, gen = generation, iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
+        return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { enc = MessageEnvelopeOps.EnvelopeMarker, gen = generation, iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
     }
 
     /// <summary>
@@ -109,7 +109,7 @@ public static partial class MessageEnvelopeOps
         {
             throw new MessageKeyUnknownError(generation);
         }
-        var plaintext = await DecryptRawPlaintext(envelope, key);
+        var plaintext = await MessageEnvelopeOps.DecryptRawPlaintext(envelope, key);
         var frame = (global::PrimeBrick.Core.ExtJsonObject)global::PrimeBrick.Core.ExtJson.Parse(plaintext)!;
         return new OpenedEnvelope { payload = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("p"), headers = ((global::PrimeBrick.Core.ExtJsonObject)frame).GetOrNull("h") ?? new global::PrimeBrick.Core.ExtJsonObject() };
     }
@@ -132,10 +132,10 @@ public static partial class MessageEnvelopeOps
         {
             throw new MessageKeyUnknownError(generation);
         }
-        var plaintext = await DecryptRawPlaintext(envelope, key);
-        var iv = global::PrimeBrick.Sdk.Native.NativeCrypto.RandomBytes(IvBytes);
+        var plaintext = await MessageEnvelopeOps.DecryptRawPlaintext(envelope, key);
+        var iv = global::PrimeBrick.Sdk.Native.NativeCrypto.RandomBytes(MessageEnvelopeOps.IvBytes);
         var @sealed = await global::PrimeBrick.Sdk.Native.NativeCrypto.AesGcmSeal(newKey, iv, global::System.Text.Encoding.UTF8.GetBytes(plaintext));
-        return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { enc = EnvelopeMarker, gen = newGeneration, iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
+        return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { enc = MessageEnvelopeOps.EnvelopeMarker, gen = newGeneration, iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
     }
 
     private static async global::System.Threading.Tasks.Task<string> DecryptRawPlaintext(MessageEnvelope envelope, byte[] key)
