@@ -69,8 +69,8 @@ public static partial class MessageEnvelopeOps
 {
     /// <summary>Public deterministic-data constant converted from the reference module — see source fingerprint in the file header.</summary>
     public const int EnvelopeMarker = 1;
-    private const int IvBytes = 12;
-    private const int TagBytes = 16;
+    internal const int IvBytes = 12;
+    internal const int TagBytes = 16;
 
     /// <summary>
     /// Type guard — a parsed wire object is an encrypted envelope.
@@ -138,7 +138,7 @@ public static partial class MessageEnvelopeOps
         return global::PrimeBrick.Core.ExtJson.Stringify(new MessageEnvelope { enc = MessageEnvelopeOps.EnvelopeMarker, gen = newGeneration, iv = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(iv), data = global::PrimeBrick.Sdk.Native.ByteBuf.ToBase64Url(@sealed) });
     }
 
-    private static async global::System.Threading.Tasks.Task<string> DecryptRawPlaintext(MessageEnvelope envelope, byte[] key)
+    internal static async global::System.Threading.Tasks.Task<string> DecryptRawPlaintext(MessageEnvelope envelope, byte[] key)
     {
         var @sealed = global::PrimeBrick.Sdk.Native.ByteBuf.FromBase64Url(envelope.data);
         var iv = global::PrimeBrick.Sdk.Native.ByteBuf.FromBase64Url(envelope.iv);
