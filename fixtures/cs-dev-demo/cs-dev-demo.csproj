@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    cs-dev-demo — minimal C# fixture brick for the dev-stack lane machinery.
+    BCL-only by construction (zero PackageReference): zero dependency admission,
+    zero network restore. The actor that proves the lane command end-to-end —
+    boot, fabric DNS, hot reload. The full citizenship C# brick (register /
+    heartbeat / migrations) is the future cs-microservices arc, not this fixture.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>cs-dev-demo</AssemblyName>
+    <RootNamespace>CsDevDemo</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>
