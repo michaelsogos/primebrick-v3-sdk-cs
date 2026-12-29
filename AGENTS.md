@@ -46,7 +46,7 @@ host never sees unsigned binaries — architecture, never a workaround):
 | action | command |
 |---|---|
 | image build (once) | `MSYS_NO_PATHCONV=1 docker build -t primebrick-v3-sdk-cs:dev --target dev -f Dockerfile .` |
-| chain (standards+build+test) | `MSYS_NO_PATHCONV=1 docker run --rm -v "D:/git/primebrick:/ws" -v primebrick-nuget-cache:/nuget-cache -w /ws/primebrick-v3-sdk-cs primebrick-v3-sdk-cs:dev bash scripts/chain.sh` |
+| chain (standards+build+test) | `bash scripts/chain-container.sh` — the governed wrapper: compiles into the linux-native volume `primebrick-cs-chain-artifacts`, never the repo checkout (CS-W63: virtiofs small-file wall measured write 380x/delete 200x — an incremental build cost 17.6s through the mount vs 3.7s native) |
 | gitflow audit | `bun ../primebrick-v3-sdk/tools/gitflow.ts audit` |
 
 The `/ws` parent mount is architectural: the standards tool lives in the

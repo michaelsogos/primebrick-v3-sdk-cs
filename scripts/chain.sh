@@ -9,6 +9,18 @@ set -euo pipefail
 REPO_NAME="$(basename "$PWD")"
 echo "== chain: ${REPO_NAME}"
 
+# Artifact-root law (CS-W63): inside a container the obj/bin trees must NEVER be
+# the repo checkout — through a Windows bind mount every artifact write pays the
+# virtiofs wall (measured 2026-12-30: write 380x, delete 200x, incremental build
+# 17.6s through the mount vs 3.7s native). The governed entrypoint
+# scripts/chain-container.sh passes CS_ARTIFACTS_ROOT explicitly; this default is
+# the enforcement half — any invocation inside docker is native-artifact by
+# construction, even a hand-written one. Host execution (never canonical) keeps
+# the MSBuild default.
+if [ -f /.dockerenv ] && [ -z "${CS_ARTIFACTS_ROOT:-}" ]; then
+  export CS_ARTIFACTS_ROOT="/cs-artifacts/${REPO_NAME}"
+fi
+
 echo "-- step 1/3 standards"
 dotnet run --project "$(dirname "$PWD")/primebrick-v3-sdk-cs/tools/PrimeBrick.Standards" -- "$PWD"
 

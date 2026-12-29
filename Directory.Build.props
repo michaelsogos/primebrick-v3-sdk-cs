@@ -13,4 +13,15 @@
          re-enable and verify when the SDK supports sha256 natively. -->
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
+
+  <!-- CS-W63 artifact-shadow: inside chain containers the artifact trees live in a
+       linux-native volume, never the repo checkout. Through a Windows bind mount every
+       obj/bin write pays the virtiofs wall (measured 2026-12-30: write 380x, delete 200x;
+       clean build 48.1s bind vs 5.3s native, incremental 17.6s vs 3.7s). Conditioned on
+       the env var so host-native invocations stay byte-unchanged; the governed entrypoint
+       scripts/chain-container.sh sets it, chain.sh enforces the default in-container. -->
+  <PropertyGroup Condition="'$(CS_ARTIFACTS_ROOT)' != ''">
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(CS_ARTIFACTS_ROOT)</ArtifactsPath>
+  </PropertyGroup>
 </Project>
