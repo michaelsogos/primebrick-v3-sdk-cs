@@ -77,7 +77,7 @@ public static partial class MessageEnvelopeOps
     /// </summary>
     public static bool IsEnvelope(object? parsed)
     {
-        if (!(parsed is global::PrimeBrick.Core.ExtJsonObject or global::System.Collections.Generic.List<object?>) || parsed == null)
+        if (!(parsed is global::PrimeBrick.Core.ExtJsonObject or global::System.Collections.Generic.List<object>) || parsed == null)
         {
             return false;
         }
